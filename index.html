@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yasmin Hub de Estudos</title>
+    <link rel="stylesheet" href="css/styles.css" id="main-css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Estilo temporário para indicar que o JavaScript está carregando */
+        .js-loading *,
+        .js-loading *:before,
+        .js-loading *:after {
+            animation-play-state: paused !important;
+        }
+        
+        /* Indicador de carregamento */
+        .loading-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            font-family: Arial, sans-serif;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>Yasmin Hub de Estudos</h1>
+            <p class="love-date">Juntos desde 25/08/2025 <span id="love-timer"></span></p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Seção de Boas-vindas -->
+        <section class="welcome-section">
+            <div class="welcome-message">
+                <h2>Um cantinho de estudos feito para você, Yasmin!</h2>
+                <p class="love-quote">"Porque o amor é a melhor motivação para o sucesso!"</p>
+            </div>
+            <div class="photo-frame">
+                <!-- Adicione sua foto aqui -->
+                <div class="photo-placeholder">
+                    <i class="fas fa-heart"></i>
+                    <p>Nossa foto juntos</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Player de Música -->
+        <section class="music-player">
+            <h2>Sua trilha sonora para focar</h2>
+            <div class="spotify-player">
+                <iframe 
+                    style="border-radius:12px" 
+                    src="https://open.spotify.com/embed/playlist/37i9dQZF1DXcBWIGoYBM5M?utm_source=generator" 
+                    width="100%" 
+                    height="152" 
+                    frameborder="0" 
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
+                    loading="lazy"
+                    title="Spotify Playlist">
+                </iframe>
+            </div>
+        </section>
+
+        <!-- Abas de Navegação -->
+        <div class="tabs">
+            <button class="tab-button active" data-tab="flashcards">Meus Flashcards</button>
+            <button class="tab-button" data-tab="notes">Anotações Rápidas</button>
+            <button class="tab-button" data-tab="calendar">Datas Importantes</button>
+            <button class="tab-button" data-tab="support">Cápsula de Apoio</button>
+        </div>
+
+        <!-- Conteúdo das Abas -->
+        <div class="tab-content">
+            <!-- Flash Cards -->
+            <div id="flashcards" class="tab-pane active">
+                <div class="flashcard-container">
+                    <div class="flashcard-controls">
+                        <button id="new-card-btn" class="btn">Novo Card</button>
+                        <button id="study-mode-btn" class="btn">Modo Estudo</button>
+                        <button id="memory-game-btn" class="btn">Jogo da Memória</button>
+                        <button id="shuffle-cards" class="btn">Embaralhar</button>
+                    </div>
+                    
+                    <div class="flashcard-form" style="display: none;">
+                        <h3>Criar Novo Card</h3>
+                        <div class="form-group">
+                            <label for="card-front">Frente (Termo):</label>
+                            <input type="text" id="card-front" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="card-back">Verso (Definição):</label>
+                            <textarea id="card-back" class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button id="save-card" class="btn">Salvar</button>
+                            <button id="cancel-card" class="btn btn-secondary">Cancelar</button>
+                        </div>
+                    </div>
+
+                    <div class="flashcard-study" style="display: none;">
+                        <div class="flashcard" id="study-card">
+                            <div class="flashcard-inner">
+                                <div class="flashcard-front">
+                                    <p>Clique para virar o card</p>
+                                </div>
+                                <div class="flashcard-back">
+                                    <p>Resposta aparecerá aqui</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="study-controls">
+                            <button id="prev-card" class="btn">Anterior</button>
+                            <button id="flip-card" class="btn">Virar</button>
+                            <button id="next-card" class="btn">Próximo</button>
+                        </div>
+                        <div class="study-progress">
+                            <span id="current-card">0</span> / <span id="total-cards">0</span>
+                        </div>
+                        <button id="exit-study" class="btn btn-secondary">Sair do Modo Estudo</button>
+                    </div>
+
+                    <!-- Jogo da Memória -->
+                    <div class="memory-game-container" style="display: none;">
+                        <h3>Jogo da Memória</h3>
+                        <div class="memory-stats">Jogadas: 0 | Pares Encontrados: 0/0</div>
+                        <div class="memory-game">
+                            <!-- Cartas serão adicionadas dinamicamente aqui -->
+                        </div>
+                        <div class="memory-game-controls">
+                            <button id="restart-memory-game" class="btn">Reiniciar Jogo</button>
+                            <button id="exit-memory-game" class="btn btn-secondary">Sair do Jogo</button>
+                        </div>
+                    </div>
+
+                    <div class="flashcard-list" id="flashcard-list">
+                        <h3>Seus Flashcards</h3>
+                        <div class="no-cards">
+                            <p>Nenhum flashcard criado ainda. Clique em "Novo Card" para começar!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Anotações -->
+            <div id="notes" class="tab-pane">
+                <div class="notebook-container">
+                    <div class="notebook-header">
+                        <div class="notebook-title">
+                            <h2><i class="fas fa-book"></i> Meu Caderno de Estudos</h2>
+                            <div class="date-navigation">
+                                <button id="prev-day" class="btn btn-icon" title="Dia anterior">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <div class="current-date" id="current-notes-date">Carregando data...</div>
+                                <button id="next-day" class="btn btn-icon" title="Próximo dia">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                            <input type="date" id="notes-date" class="date-picker">
+                        </div>
+                        <div class="toolbar">
+                            <!-- Estilos de texto -->
+                            <div class="tool-group">
+                                <button id="bold-btn" class="tool-btn" title="Negrito (Ctrl+B)"><i class="fas fa-bold"></i></button>
+                                <button id="italic-btn" class="tool-btn" title="Itálico (Ctrl+I)"><i class="fas fa-italic"></i></button>
+                                <button id="underline-btn" class="tool-btn" title="Sublinhado (Ctrl+U)"><i class="fas fa-underline"></i></button>
+                                <button id="strike-btn" class="tool-btn" title="Tachado"><i class="fas fa-strikethrough"></i></button>
+                            </div>
+                            
+                            <div class="divider"></div>
+                            
+                            <!-- Alinhamento -->
+                            <div class="tool-group">
+                                <button id="align-left" class="tool-btn" title="Alinhar à esquerda"><i class="fas fa-align-left"></i></button>
+                                <button id="align-center" class="tool-btn" title="Centralizar"><i class="fas fa-align-center"></i></button>
+                                <button id="align-right" class="tool-btn" title="Alinhar à direita"><i class="fas fa-align-right"></i></button>
+                                <button id="align-justify" class="tool-btn" title="Justificar"><i class="fas fa-align-justify"></i></button>
+                            </div>
+                            
+                            <div class="divider"></div>
+                            
+                            <!-- Listas -->
+                            <div class="tool-group">
+                                <button id="ul-btn" class="tool-btn" title="Lista não ordenada"><i class="fas fa-list-ul"></i></button>
+                                <button id="ol-btn" class="tool-btn" title="Lista ordenada"><i class="fas fa-list-ol"></i></button>
+                                <button id="indent-increase" class="tool-btn" title="Aumentar recuo"><i class="fas fa-indent"></i></button>
+                                <button id="indent-decrease" class="tool-btn" title="Diminuir recuo"><i class="fas fa-outdent"></i></button>
+                            </div>
+                            
+                            <div class="divider"></div>
+                            
+                            <!-- Cores e estilos -->
+                            <div class="tool-group">
+                                <div class="color-picker" title="Cor do texto">
+                                    <input type="color" id="text-color" value="#000000">
+                                    <label for="text-color"><i class="fas fa-font"></i></label>
+                                </div>
+                                <div class="color-picker" title="Cor de fundo">
+                                    <input type="color" id="bg-color" value="#ffffff">
+                                    <label for="bg-color"><i class="fas fa-fill-drip"></i></label>
+                                </div>
+                                <button id="clear-format" class="tool-btn" title="Limpar formatação"><i class="fas fa-eraser"></i></button>
+                            </div>
+                            
+                            <div class="divider"></div>
+                            
+                            <!-- Links e elementos -->
+                            <div class="tool-group">
+                                <button id="link-btn" class="tool-btn" title="Inserir link"><i class="fas fa-link"></i></button>
+                                <button id="image-btn" class="tool-btn" title="Inserir imagem"><i class="fas fa-image"></i></button>
+                                <button id="table-btn" class="tool-btn" title="Inserir tabela"><i class="fas fa-table"></i></button>
+                                <button id="code-btn" class="tool-btn" title="Inserir código"><i class="fas fa-code"></i></button>
+                                <button id="quote-btn" class="tool-btn" title="Citação"><i class="fas fa-quote-right"></i></button>
+                                <button id="hr-btn" class="tool-btn" title="Linha horizontal"><i class="fas fa-minus"></i></button>
+                            </div>
+                            
+                            <div class="divider"></div>
+                            
+                            <!-- Desfazer/Refazer -->
+                            <div class="tool-group">
+                                <button id="undo-btn" class="tool-btn" title="Desfazer (Ctrl+Z)"><i class="fas fa-undo"></i></button>
+                                <button id="redo-btn" class="tool-btn" title="Refazer (Ctrl+Y)"><i class="fas fa-redo"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="notebook-paper">
+                        <div id="notes-content" class="notes-content" contenteditable="true" spellcheck="true" data-placeholder="Comece a digitar suas anotações aqui..."></div>
+                    </div>
+                    <div class="notebook-footer">
+                        <div class="notes-actions">
+                            <button id="save-notes" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Salvar Anotações
+                            </button>
+                            <div id="notes-status" class="status-message"></div>
+                        </div>
+                        <div class="word-count">
+                            <span id="char-count">0</span> caracteres
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Calendário -->
+            <div id="calendar" class="tab-pane">
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <button id="prev-month" class="btn btn-icon"><i class="fas fa-chevron-left"></i></button>
+                        <h2 id="current-month">Setembro 2025</h2>
+                        <button id="next-month" class="btn btn-icon"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div class="calendar-grid" id="calendar-grid">
+                        <!-- Dias da semana -->
+                        <div class="calendar-weekday">Dom</div>
+                        <div class="calendar-weekday">Seg</div>
+                        <div class="calendar-weekday">Ter</div>
+                        <div class="calendar-weekday">Qua</div>
+                        <div class="calendar-weekday">Qui</div>
+                        <div class="calendar-weekday">Sex</div>
+                        <div class="calendar-weekday">Sáb</div>
+                        <!-- Dias serão preenchidos via JavaScript -->
+                    </div>
+                    <div class="events-container">
+                        <h3>Eventos</h3>
+                        <div id="events-list">
+                            <p class="no-events">Nenhum evento agendado.</p>
+                        </div>
+                        <button id="add-event-btn" class="btn">Adicionar Evento</button>
+                    </div>
+                </div>
+
+                <!-- Modal de Evento -->
+                <div id="event-modal" class="modal">
+                    <div class="modal-content">
+                        <span class="close">&times;</span>
+                        <h3 id="modal-title">Adicionar Evento</h3>
+                        <form id="event-form">
+                            <div class="form-group">
+                                <label for="event-title">Título:</label>
+                                <input type="text" id="event-title" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="event-date">Data:</label>
+                                <input type="date" id="event-date" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="event-description">Descrição (opcional):</label>
+                                <textarea id="event-description" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn">Salvar</button>
+                                <button type="button" id="cancel-event" class="btn btn-secondary">Cancelar</button>
+                                <button type="button" id="delete-event" class="btn btn-danger" style="display: none;">Excluir</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cápsula de Apoio -->
+            <div id="support" class="tab-pane">
+                <div class="support-container">
+                    <h2>Cápsula de Apoio</h2>
+                    <p class="support-intro">Mensagens especiais para quando você mais precisar de um incentivo.</p>
+                    
+                    <div class="envelope-container">
+                        <div class="envelope" data-message="antestes">
+                            <div class="envelope-front">
+                                <div class="envelope-label">Antes das Provas</div>
+                            </div>
+                            <div class="envelope-back"></div>
+                        </div>
+                        
+                        <div class="envelope" data-message="cansaco">
+                            <div class="envelope-front">
+                                <div class="envelope-label">Quando estiver cansada</div>
+                            </div>
+                            <div class="envelope-back"></div>
+                        </div>
+                        
+                        <div class="envelope" data-message="duvida">
+                            <div class="envelope-front">
+                                <div class="envelope-label">Quando duvidar do seu potencial</div>
+                            </div>
+                            <div class="envelope-back"></div>
+                        </div>
+                        
+                        <div class="envelope" data-message="amor">
+                            <div class="envelope-front">
+                                <div class="envelope-label">Só pra lembrar que eu te amo</div>
+                            </div>
+                            <div class="envelope-back"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal de Mensagem -->
+    <div id="message-modal" class="modal">
+        <div class="modal-content message-content">
+            <span class="close">&times;</span>
+            <h2 id="message-title"></h2>
+            <div id="message-text"></div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>Feito com ❤️ para Yasmin</p>
+    </footer>
+
+    <!-- Adicionando indicador de carregamento -->
+    <div id="loading-indicator" class="loading-indicator">
+        <div class="loading-spinner"></div>
+        <p>Carregando Yasmin Study Hub...</p>
+    </div>
+    
+    <script>
+        // Adiciona classe de carregamento ao HTML
+        document.documentElement.classList.add('js-loading');
+        
+        // Função para verificar se o CSS foi carregado
+        function isCssLoaded() {
+            const styleSheets = Array.from(document.styleSheets);
+            const mainCss = document.getElementById('main-css');
+            
+            // Verifica se o CSS principal está carregado
+            let mainCssLoaded = false;
+            try {
+                mainCssLoaded = styleSheets.some(sheet => 
+                    sheet.href && sheet.href.includes('styles.css') && sheet.cssRules && sheet.cssRules.length > 0
+                );
+            } catch (e) {
+                // Ignora erros de CORS
+                mainCssLoaded = true;
+            }
+            
+            // Verifica se o Font Awesome está carregado
+            const fontAwesomeLoaded = styleSheets.some(sheet => 
+                sheet.href && sheet.href.includes('font-awesome')
+            );
+            
+            return mainCssLoaded && fontAwesomeLoaded;
+        }
+        
+        // Função para carregar o script principal
+        function loadMainScript() {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = 'js/script.js';
+                script.onload = resolve;
+                script.onerror = reject;
+                document.body.appendChild(script);
+            });
+        }
+        
+        // Verifica se o CSS foi carregado antes de carregar o script principal
+        function checkCssAndLoadScript() {
+            if (isCssLoaded() || document.readyState === 'complete') {
+                loadMainScript()
+                    .then(() => {
+                        console.log('Script principal carregado com sucesso');
+                    })
+                    .catch(error => {
+                        console.error('Erro ao carregar o script principal:', error);
+                        showError('Erro ao carregar o aplicativo. Por favor, recarregue a página.');
+                    });
+            } else {
+                setTimeout(checkCssAndLoadScript, 100);
+            }
+        }
+        
+        // Função para exibir erros na interface
+        function showError(message) {
+            const loadingIndicator = document.getElementById('loading-indicator');
+            if (loadingIndicator) {
+                loadingIndicator.innerHTML = `
+                    <div style="color: #d32f2f; text-align: center; padding: 20px;">
+                        <h3>Ocorreu um erro</h3>
+                        <p>${message}</p>
+                        <button onclick="window.location.reload()" style="margin-top: 20px; padding: 10px 20px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer;">
+                            Recarregar Página
+                        </button>
+                    </div>
+                `;
+            }
+        }
+        
+        // Inicia a verificação do CSS e carregamento do script
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', checkCssAndLoadScript);
+        } else {
+            checkCssAndLoadScript();
+        }
+    </script>
+</body>
+</html>
